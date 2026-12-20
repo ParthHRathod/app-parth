@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Parth Rathod's apps</title>
+<meta name="description" content="A personal portfolio told as a scroll story about four web apps by Parth Rathod: Offdays, WealthNest, 3D Anywhere and Mock interviewer. As you scroll, screenshots grow to fill the screen, a year of calendar days zooms into one long break, and a film frame splits into depth layers. Relay runners pass a baton from app to app, and a playable 200 meter race sits near the end. Works as a project showcase or developer portfolio.">
+<style>
+/* Each .scene is a tall track with a pinned .stage. The script turns scroll position into 0..1 and moves things.
+   Without script, or with reduced motion, html has no .mo class and the same content reads as a normal page. */
+@font-face{font-family:SG;src:url(fonts/sg.woff2) format("woff2");font-weight:400 900;font-display:swap}
+@font-face{font-family:IS;src:url(fonts/is.woff2) format("woff2");font-display:swap}
+:root{color-scheme:dark;--ink:#101014;--sun:#ffcf33;--coral:#d9401f;--night:#0b0b0e;--violet:#6c5cff;--red:#ff3b3f;--cyan:#27d7ec;--mint:#6ff2c4}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--ink);color:#f5f5f7;font:17px/1.55 SG,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.say{font-weight:800;letter-spacing:-.035em;line-height:1;margin:0;text-wrap:balance}
+h2{font-size:clamp(44px,8vw,112px)}h3{font-size:20px;line-height:1.25;margin:0 0 6px;letter-spacing:-.01em}p{margin:0;max-width:60ch}
+.say{font-size:clamp(32px,5.4vw,76px);line-height:1.04;max-width:none}
+img,svg{display:block;max-width:100%}img{height:auto}a{color:inherit}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.in{max-width:1240px;margin:auto;padding-inline:clamp(16px,4vw,40px)}
+.more{padding-block:clamp(56px,9vw,128px)}
+.lead{font-size:clamp(20px,2.3vw,28px);line-height:1.35;margin-top:20px;max-width:30em}
+.fine{font-size:15px;margin-top:12px}
+.btn{display:inline-flex;align-items:center;min-height:52px;padding:0 24px;border-radius:8px;font-weight:700;text-decoration:none;margin-top:28px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 40px;margin-top:clamp(40px,6vw,80px)}
+@media(max-width:700px){.facts{grid-template-columns:minmax(0,1fr)}}
+.scene{padding:48px 16px;display:grid}.stage{display:grid;gap:24px;justify-items:center;text-align:center}
+.mo .scene{padding:0;display:block;position:relative}
+.mo .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:block}
+.mo .stage>*{position:absolute}
+.mo .cap{left:0;right:0;top:clamp(24px,6vh,64px);padding-inline:16px;opacity:0}
+.cap{z-index:5}.cap small{display:block;font-size:16px;font-weight:500;letter-spacing:0;line-height:1.4;margin-top:12px}
+.mo .mid{inset:0;display:grid;place-items:center}
+#pill{position:fixed;z-index:20;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;background:#101014;border-radius:999px;padding:4px;box-shadow:0 6px 24px #0006;border:1px solid #3a3a42;transition:transform .3s,visibility .3s}
+#pill a{min-height:44px;display:flex;align-items:center;padding:0 clamp(10px,2.4vw,18px);border-radius:999px;font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap;color:#f5f5f7}
+#pill a+a{margin-left:3px}#pill a[aria-current]{background:#f5f5f7;color:#101014}
+.mo #pill.off{transform:translate(-50%,90px);visibility:hidden}
+</style>
+</head>
+<body>
+<nav id="pill" class="off" aria-label="Apps"><a href="#offdays">Offdays</a><a href="#wealthnest">WealthNest</a><a href="#anywhere" aria-label="3D Anywhere">3D</a><a href="#interviewer">Interviewer</a></nav>
+
+<style>
+.mo #hero{height:260vh}
+#hero h1{font-size:clamp(42px,8.4vw,124px);max-width:9.5em;text-align:center}
+#hero .t p{font-size:clamp(17px,1.7vw,21px);margin:22px auto 0;max-width:34em;text-align:center;color:#c9c9d1}
+.mo #hero .t{inset:0;display:grid;place-content:center;justify-items:center;padding:0 16px 4vh;z-index:3}
+.mo .fly{left:50%;top:50%;will-change:transform;border-radius:10px;box-shadow:0 0 0 1px #4a4a55,0 20px 60px #0009}
+html:not(.mo) .fly{display:none}
+.mo #f1{width:clamp(210px,31vw,480px)}.mo #f2{width:clamp(200px,28vw,430px)}.mo #f3{width:clamp(200px,29vw,450px)}.mo #f4{width:clamp(92px,12vw,180px)}
+.mo #door{inset:0;background:var(--sun);z-index:4;display:block}
+#hero .t p{text-wrap:balance}#hero .t .go{color:var(--sun);font-weight:800;font-size:clamp(20px,2vw,26px)}
+.mo #hero .go{animation:go 1.4s steps(1) infinite}@keyframes go{70%{opacity:.15}}
+#door{display:none}
+</style>
+<header class="scene" id="hero"><div class="stage">
+  <img class="fly" id="f1" src="shots/wealthnest.webp" width="1440" height="900" alt="">
+  <img class="fly" id="f2" src="shots/3d-test.webp" width="2400" height="1500" alt="">
+  <img class="fly" id="f3" src="shots/mi-home.webp" width="2400" height="1500" alt="">
+  <img class="fly" id="f4" src="shots/wealthnest-phone.webp" width="390" height="844" alt="">
+  <div class="t"><h1>Parth Rathod builds apps he wanted to use</h1><p>Full-stack product engineer, working in React, Angular, TypeScript and Node.js.</p><p class="go">Scroll to start</p></div>
+  <div id="door"></div>
+</div></header>
+
+<main>
+<style>
+.sun{background:var(--sun);color:#141416}
+.mo #offdays{height:640vh}.mo #offdays picture{display:contents}
+.mo #o1{position:absolute;width:min(94vw,calc((100svh - 250px)*1.6));bottom:84px;z-index:3;box-shadow:0 30px 90px #7a5a0088}
+@media(max-width:699px){.mo #o1{width:auto;height:calc(100svh - 240px)}}
+#year{width:min(100%,900px);overflow:visible}
+.mo #year{left:50%;top:26vh;width:min(90vw,1100px);height:60vh;margin-left:calc(min(90vw,1100px)/-2);max-width:none}
+#year text{font-family:SG,sans-serif;font-weight:700}
+</style>
+<section class="scene sun" id="offdays"><div class="stage">
+  <p class="say cap">A year has 365 days</p>
+  <p class="say cap">Only 12 weekdays are federal holidays</p>
+  <p class="say cap">Spend 4 vacation days next to one</p>
+  <p class="say cap">and you're away for 9</p>
+  <p class="say cap">Offdays does it for your whole year</p>
+  <picture><source media="(max-width:699px)" srcset="shots/offdays-phone.webp" width="486" height="988"><img class="shot" id="o1" src="shots/offdays.webp" width="1376" height="860" alt="The Offdays PTO optimizer turning 15 vacation days into 47 days off across 10 breaks"></picture>
+  <svg id="year" role="img" aria-label="The 2027 calendar. Four vacation days in Thanksgiving week join two weekends into nine days off, November 20 to 28."></svg>
+</div></section>
+
+<style>
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,88px);align-items:center}
+@media(max-width:860px){.split{grid-template-columns:minmax(0,1fr)}}
+.try{background:#fff;border-radius:14px;padding:clamp(16px,2.4vw,32px)}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 20px}
+.pick button{width:48px;height:48px;border:2px solid #141416;border-radius:8px;background:#fff;color:#141416;font:700 18px SG,sans-serif;cursor:pointer}
+.pick button[aria-pressed=true]{background:#141416;color:#fff}
+.brk{padding:14px 0;border-top:1px solid #dcdce0}
+.brk div:first-child{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 16px;font-weight:700}
+.days{display:flex;gap:3px;margin-top:8px}
+.days i{flex:1;max-width:52px;padding:6px 0;border-radius:5px;background:#ececf0;text-align:center;font-style:normal;font-size:13px;line-height:1.25}
+.days .p{background:var(--coral);color:#fff;font-weight:700}.days .h{background:#141416;color:#fff;font-weight:700}
+.note{font-size:14px;margin-top:12px;color:#57575e}.key{padding:1px 7px;border-radius:4px;color:#fff;white-space:nowrap}
+</style>
+<section class="more sun"><div class="in">
+  <div class="split">
+    <div><h2>Offdays</h2><p class="lead">finds those weeks for you, suggests where to go, plans the trip, and replans it when the weather turns.</p>
+      <a class="btn" style="background:#141416;color:#fff" href="https://off-days.app">Open Offdays</a><p class="fine">The PTO optimizer is free, no account needed.</p></div>
+    <div class="try">
+      <h3 id="q">How many vacation days do you want to spend?</h3>
+      <div class="pick" role="group" aria-labelledby="q"></div><div id="out" aria-live="polite"></div>
+      <p class="note"><span class="key" style="background:var(--coral)">Vacation day</span> <span class="key" style="background:#141416">Holiday</span> US federal holidays, 2027. A small version of the idea, written for this page.</p>
+    </div>
+  </div>
+  <div class="facts">
+    <div><h3>Filters you read as a sentence</h3><p>“A warm, relaxing trip for 2 adults from New York.” Tap any word to change it. It searches 251 destinations.</p></div>
+    <div><h3>Plans that know what can move</h3><p>A booked concert is fixed. A walk is flexible. When rain comes, rules decide what may shift, AI helps rearrange it, and you approve every change.</p></div>
+    <div><h3>Off-peak on purpose</h3><p>Friends who tried it asked for cheaper, calmer dates. The optimizer can now avoid the holiday rush and tells you what that costs in days.</p></div>
+  </div>
+</div></section>
+
+<style>
+.dark{background:var(--night)}
+.mo #wealthnest{height:480vh}
+.mo .shot{left:50%;bottom:0;will-change:transform;transform-origin:50% 100%;max-width:none;border-radius:14px;box-shadow:0 0 0 1px #3a3a44,0 30px 90px #000c}
+.shot{border-radius:14px}
+.mo #w1{height:calc(100svh - 270px);width:auto;z-index:2;bottom:84px}
+.mo #w2,.mo #w3{width:min(94vw,calc((100svh - 270px)*1.6));bottom:84px}.mo #w3{z-index:3}
+@media(max-width:700px){.mo #w2,.mo #w3{width:auto;height:56vh}}
+</style>
+<style>
+/* relay: a runner brings the baton in from one app and hands it to the next */
+.ex{display:none}.mo .ex{display:block;position:relative;height:260vh;background:var(--a)}
+.ex .nb{inset:0;background:var(--b)}.ex svg{inset:0;width:100%;height:100%;max-width:none;z-index:2}
+.ex b{top:8vh;left:0;width:100%;text-align:center;font-size:clamp(60px,min(15vw,25vh),250px);font-weight:800;letter-spacing:-.05em;line-height:1;white-space:nowrap;z-index:1;will-change:transform;color:#101014}.ex .nz{color:#fff}
+</style>
+<section class="ex" id="x1" style="--a:var(--sun);--b:var(--violet)" data-bat="#d9401f" aria-hidden="true"><div class="stage"><div class="nb"></div><svg></svg><b class="na">Offdays</b><b class="nz">WealthNest</b></div></section>
+<section class="scene dark" id="wealthnest"><div class="stage">
+  <p class="say cap">One person's net worth<small>₹1.14 crore, in this sample family</small></p>
+  <p class="say cap">The whole family's net worth<small>₹8.2 crore across two countries, home loan included</small></p>
+  <p class="say cap">And will it last?<small>1,000 simulated markets, one readiness score</small></p>
+  <img class="shot" id="w2" src="shots/wealthnest.webp" width="1440" height="900" alt="WealthNest dashboard with family net worth, history chart and allocation by group">
+  <img class="shot" id="w1" src="shots/wealthnest-phone.webp" width="390" height="844" alt="WealthNest on a phone, showing one person's net worth">
+  <img class="shot" id="w3" src="shots/wealthnest-retirement.webp" width="1440" height="900" alt="WealthNest retirement planner with a readiness score and a projection chart">
+</div></section>
+<section class="more dark"><div class="in">
+  <h2>WealthNest</h2><p class="lead">shows what a family owns and owes across the US and India, in the currency each person thinks in.</p>
+  <a class="btn" style="background:var(--violet);color:#fff" href="https://wealthnest-app.vercel.app/">Open WealthNest</a><p class="fine" style="color:#b4b4bd">Families join by invite. The screens above show a sample family.</p>
+  <div class="facts">
+    <div><h3>Farmland and 401(k)s, side by side</h3><p>Land is valued as area times rate, in vigha, guntha or acres. Every value keeps its date and who entered it.</p></div>
+    <div><h3>Private until you share it</h3><p>Owner, editor and viewer roles. A son in the US can update his father's values without being able to delete them. The server checks every request.</p></div>
+    <div><h3>No guessed numbers</h3><p>Values change only when someone records a new one. The history chart steps; it never fills in a gap.</p></div>
+  </div>
+</div></section>
+
+<style>
+.blk{background:#000}
+.mo #anywhere{height:620vh}
+.tri{position:relative;font-size:clamp(48px,11vw,168px);letter-spacing:-.05em;max-width:7em;text-align:center}
+.tri i{position:absolute;inset:0;font-style:normal;z-index:-1;will-change:transform}.tri i:first-of-type{color:var(--red)}.tri i:last-of-type{color:var(--cyan)}
+#tv{isolation:isolate}
+#film{width:min(100%,900px);aspect-ratio:16/10;position:relative}
+.mo #film{position:absolute;left:50%;top:56%;width:min(74vw,92vh);margin-left:calc(min(74vw,92vh)/-2);transform-style:preserve-3d}
+#film svg{position:absolute;inset:0;width:100%;height:100%;border-radius:10px;overflow:hidden}
+.mo #film svg{will-change:transform}
+#film .ol{box-shadow:0 0 0 1px #ffffff55}
+.mo #persp{inset:0;perspective:1600px}
+#persp{width:100%;display:grid;justify-items:center}
+.mo #a1{left:50%;top:50%;max-width:none;width:max(100vw,160vh);will-change:transform;z-index:4}
+
+@media(max-width:700px){.mo #a1{width:100vw}.mo #film{width:86vw;margin-left:-43vw}}
+</style>
+<section class="ex" id="x2" style="--a:var(--violet);--b:#e8262b" data-bat="#ffcf33" aria-hidden="true"><div class="stage"><div class="nb"></div><svg></svg><b class="na">WealthNest</b><b class="nz">3D Anywhere</b></div></section>
+<section class="scene blk" id="anywhere"><div class="stage">
+  <div class="mid" id="tv"><p class="say tri">My 3D TV stopped doing 3D<i aria-hidden="true">My 3D TV stopped doing 3D</i><i aria-hidden="true">My 3D TV stopped doing 3D</i></p></div>
+  <p class="say cap">Most films are one flat picture</p>
+  <p class="say cap">So the player works out what's near and what's far</p>
+  <p class="say cap">and draws one view for each eye</p>
+  <div id="persp"><div id="film" role="img" aria-label="Illustration: a film frame with a hot-air balloon over mountains, pulled apart into depth layers">
+    <svg viewBox="0 0 800 500" preserveAspectRatio="none" class="ol"><defs><linearGradient id="g1" x2="0" y2="1"><stop stop-color="#3a1d6e"/><stop offset=".6" stop-color="#e4577a"/><stop offset="1" stop-color="#ffb35c"/></linearGradient></defs><rect width="800" height="500" fill="url(#g1)"/><circle cx="560" cy="300" r="74" fill="#ffe3a1"/><path d="M60 110q40-26 84 0q36-14 60 10H40q4-10 20-10zM600 90q34-22 70 0q30-10 50 10H584q4-10 16-10z" fill="#ffffff2e"/></svg>
+    <svg viewBox="0 0 800 500" preserveAspectRatio="none" class="ol"><path d="M0 350L110 240Q130 222 150 242L235 330L340 205Q362 182 386 208L500 335L610 250Q630 236 650 254L800 372V500H0z" fill="#7d3a78"/><path d="M340 205Q362 182 386 208L412 237L384 250L366 232L344 256L318 231zM110 240Q130 222 150 242L168 261L148 268L130 252L112 270L92 258z" fill="#ffd2c0"/><path d="M386 208L500 335L610 250Q630 236 650 254L800 372V500H420L366 232z" fill="#5c2a66" opacity=".55"/></svg>
+    <svg viewBox="0 0 800 500" preserveAspectRatio="none" class="ol"><path d="M0 410Q150 340 330 396T800 372V500H0z" fill="#2f1a4d"/><g fill="#1f1038"><path d="M60 404l20-66 20 66zM96 400l26-86 26 86zM150 396l17-54 17 54zM640 392l24-80 24 80zM684 392l30-98 30 98zM738 392l18-60 18 60z"/><path d="M0 452Q220 392 470 446T800 430V500H0z"/></g></svg>
+    <svg viewBox="0 0 800 500" preserveAspectRatio="none" class="ol"><g transform="translate(250 34)"><path d="M100 0C28 0-8 54 4 112C16 168 70 196 78 236H122C130 196 184 168 196 112C208 54 172 0 100 0z" fill="#ff3b3f"/><path d="M100 0C70 0 46 54 54 112C60 168 88 196 90 236H110C112 196 140 168 146 112C154 54 130 0 100 0z" fill="#ffe9c9"/><path d="M100 0C92 0 84 54 86 112C88 168 96 196 97 236H103C104 196 112 168 114 112C116 54 108 0 100 0z" fill="#27a9bd"/><path d="M100 0C172 0 208 54 196 112C184 168 130 196 122 236H110C150 180 178 90 100 0z" fill="#3a0d3a" opacity=".28"/><path d="M80 238L86 268M120 238L114 268" stroke="#f3d9b0" stroke-width="3"/><rect x="80" y="266" width="40" height="30" rx="6" fill="#8a5630"/><path d="M80 274h40M80 284h40" stroke="#5e371c" stroke-width="3"/></g></svg>
+  </div></div>
+  <img id="a1" src="shots/3d-test.webp" width="2400" height="1500" alt="The player's glasses test: left eye in red, right eye in cyan, with circles behind, on and in front of the screen">
+  <p class="say cap">Now put on the red and cyan glasses</p>
+</div></section>
+<section class="more blk"><div class="in">
+  <h2>3D Anywhere</h2><p class="lead">plays 3D movies with their depth on any screen. All it needs is a cheap pair of red and cyan glasses.</p>
+  <div class="facts">
+    <div><h3>Every frame on the graphics card</h3><p>WebGL 2 shaders mix the two views, cancel the ghosting that leaks through each lens, and handle HDR video.</p></div>
+    <div><h3>Flat movies too</h3><p>For ordinary 2D films, a depth model running in the browser estimates near and far, and the player builds the second eye.</p></div>
+    <div><h3>Plays your own library</h3><p>Drop in a file or sign in to a Jellyfin server. It spots the 3D format from the name or size and resumes where you stopped. Files are never uploaded.</p></div>
+  </div>
+</div></section>
+
+<style>
+.mint{background:var(--mint);color:#07130f}.abyss{background:#07090c}
+.mo #interviewer{height:760vh}
+.mo #interviewer .shot{position:absolute;width:min(94vw,calc((100svh - 240px)*1.6));bottom:84px}
+#interviewer picture{display:contents}
+@media(max-width:699px){.mo #interviewer .shot{width:auto;height:56vh}.mo #interviewer picture .shot{height:calc(100svh - 240px)}}
+.mo #interviewer #i1{max-height:calc(100svh - 280px);width:auto}#orb{display:none}.mo #orb{display:grid;place-items:center;left:50%;top:50%;width:260px;height:260px;margin:-130px;border-radius:50%;z-index:6;background:radial-gradient(circle at 32% 28%,#d4fbed 0,#6ff2c4 38%,#2b7d63 100%);box-shadow:0 20px 120px -10px #6ff2c4aa}
+#orb div{display:flex;gap:10px;align-items:center;height:90px}#orb i{width:12px;height:80px;border-radius:6px;background:#fff}
+#flood{display:none}.mo #flood{display:block;inset:0;z-index:7;background:var(--mint)}
+#talk{color:#f5f5f7}.mo #talk{z-index:8;color:#07130f;padding-inline:16px}
+#ask{font:400 clamp(46px,9vw,140px)/1 IS,Georgia,serif;letter-spacing:-.02em;max-width:9.5em;text-align:center}
+.mo #interviewer .cap{z-index:5}
+</style>
+<section class="ex" id="x3" style="--a:#e8262b;--b:#0f8f68" data-bat="#ffcf33" aria-hidden="true"><div class="stage"><div class="nb"></div><svg></svg><b class="na">3D Anywhere</b><b class="nz">Interviewer</b></div></section>
+<section class="scene abyss" id="interviewer"><div class="stage">
+  <p class="say cap">Start with the company</p>
+  <p class="say cap">It knows every round they run</p>
+  <p class="say cap">You just talk</p>
+  <p class="say cap">Then you get the debrief</p>
+  <img class="shot" id="i1" src="shots/mi-home.webp" width="2400" height="1500" alt="Mock Interviewer home screen: search for a company and start talking">
+  <img class="shot" id="i2" src="shots/mi-loop.webp" width="2400" height="1500" alt="A company page with its six interview rounds in order">
+  <div id="orb" aria-hidden="true"><div><i></i><i></i><i></i><i></i><i></i></div></div>
+  <div class="mid" id="talk"><p id="ask">Tell me about a time you disagreed with your team.</p></div>
+  <picture><source media="(max-width:699px)" srcset="shots/mi-room-phone.webp" width="780" height="1688"><img class="shot" id="i3" src="shots/mi-room.webp" width="2400" height="1500" alt="A live interview: the interviewer's voice orb, its question, and the transcript"></picture>
+  <div id="flood"></div>
+  <picture><source media="(max-width:699px)" srcset="shots/mi-debrief-phone.webp" width="780" height="1688"><img class="shot" id="i4" src="shots/mi-debrief.webp" width="2400" height="1500" alt="The debrief: a Hire verdict, an average score of 3.0 and a scorecard with evidence"></picture>
+</div></section>
+<section class="more mint"><div class="in">
+  <h2>Mock Interviewer</h2><p class="lead">is an interviewer you talk to. It knows the company's rounds and your level, and ends with a hiring-committee style debrief.</p>
+  <a class="btn" style="background:#07130f;color:#fff" href="https://mock-interviewer-app.vercel.app/">Open Mock Interviewer</a><p class="fine">It asks for an access code. <a href="mailto:parthrathod10@gmail.com?subject=Mock%20Interviewer%20access">Email me</a> and I'll send you one.</p>
+  <div class="facts">
+    <div><h3>38 companies, refreshed every night</h3><p>A nightly job reads new candidate reports and updates each company's rounds and questions. Search any other company and it's researched on the spot.</p></div>
+    <div><h3>Hands-free conversation</h3><p>Pause and your answer is sent. Start talking and the interviewer stops. A code pad and a notes pad sit beside the call.</p></div>
+    <div><h3>Scored against your level</h3><p>From intern to principal, across 15 kinds of round. Every score comes with the evidence behind it, what to fix and drills for next time.</p></div>
+  </div>
+  <p style="font-size:14px;margin-top:40px">The interview shown is a sample. Not affiliated with any company pictured.</p>
+</div></section>
+<style>
+#race{position:relative;height:100vh;height:100svh;min-height:560px;overflow:hidden;background:var(--sun);color:#141416;user-select:none;-webkit-user-select:none}
+#race canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#ru{position:absolute;left:0;right:0;top:clamp(24px,7vh,72px);text-align:center;padding-inline:16px;display:grid;justify-items:center;gap:10px}
+#ru h2{font-size:clamp(44px,min(9vw,13vh),128px);font-variant-numeric:tabular-nums}
+#rh i{font-style:normal;margin-inline:-.17em}
+#ru p{font-size:clamp(16px,1.6vw,20px);line-height:1.4;max-width:36em;text-wrap:balance}
+#rgo{min-height:56px;padding:0 34px;border:0;border-radius:8px;background:#141416;color:#fff;font:800 20px SG,sans-serif;cursor:pointer}
+#race[data-s=run] #ru p,#race[data-s=run] #rgo,#race[data-s=wait] #ru p,#race[data-s=wait] #rgo{display:none}
+#pads{position:absolute;left:0;right:0;bottom:max(20px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;padding-inline:clamp(16px,4vw,40px);pointer-events:none}
+#pads button{pointer-events:auto;touch-action:none;width:clamp(120px,36vw,200px);height:96px;border-radius:14px;border:3px solid #fff;background:#141416cc;color:#fff;font:800 22px SG,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#pads button.hit{background:#fff;color:#141416}
+#race[data-s=idle] #pads,#race[data-s=done] #pads{visibility:hidden}
+#rn{position:absolute;left:16px;right:16px;bottom:16px;text-align:center;font-size:14px;color:#fff;max-width:none}
+#race[data-s=run] #rn,#race[data-s=wait] #rn{display:none}
+</style>
+<section id="race" data-s="idle" aria-label="200 meter race">
+  <canvas aria-hidden="true"></canvas>
+  <div id="ru"><h2 id="rh" aria-live="polite">The 200 was my race</h2><p id="rp">I ran it in school. Your turn: hit left, right, left, right as fast as you can. Arrow keys on a computer, thumbs on a phone.</p><button id="rgo" type="button">Run it</button></div>
+  <div id="pads"><button type="button" data-k="0">Left</button><button type="button" data-k="1">Right</button></div>
+  <p id="rn">The race clock runs at double speed, so you're not here all day.</p>
+</section>
+<style>
+#win{background:var(--ink)}.mo #win{height:170vh}
+#win h2{font-size:clamp(50px,min(10vw,17vh),160px);text-align:center;max-width:6.5em}
+#win .mid>div{display:grid;justify-items:center;gap:22px;padding-inline:16px;z-index:2;text-align:center}
+#win .st{font-size:clamp(19px,2.2vw,26px);color:#c9c9d1}
+#win a{display:inline-flex;align-items:center;min-height:52px;padding:0 24px;border-radius:8px;background:#f5f5f7;color:#101014;font-weight:700;text-decoration:none}#win a[hidden]{display:none}
+
+#win .ct{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}#win .ct a:first-child{background:var(--sun)}
+#win .st{text-wrap:balance}
+</style>
+<section class="scene" id="win"><div class="stage">
+  <div class="mid"><div id="wt"><h2>Want to talk?</h2><p class="st">Say hi.</p><div class="ct"><a href="mailto:parthrathod10@gmail.com">parthrathod10@gmail.com</a><a href="https://www.linkedin.com/in/parthdevsinh/">LinkedIn</a><a href="https://github.com/ParthHRathod">GitHub</a></div></div></div>
+</div></section>
+</main>
+
+<style>
+#end a{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 24px;padding:clamp(18px,3vw,34px) clamp(16px,4vw,40px);text-decoration:none;transition:padding .25s}
+#end b{font-size:clamp(34px,6.6vw,92px);font-weight:800;letter-spacing:-.04em;line-height:1.05}
+#end a:hover{padding-block:clamp(28px,4.6vw,58px)}#end a:focus-visible{outline-offset:-6px}
+#end p a{display:inline;padding:0 0 0 14px;text-decoration:underline}#end p a:hover{padding:0 0 0 14px}
+#end p{max-width:none;line-height:2;padding:28px clamp(16px,4vw,40px) 96px}
+</style>
+<footer id="end">
+  <a class="sun" href="#offdays"><b>Offdays</b><span>Turns a few days off into real trips</span></a>
+  <a style="background:var(--violet);color:#fff" href="#wealthnest"><b>WealthNest</b><span>One net worth for a family in two countries</span></a>
+  <a class="blk" href="#anywhere"><b>3D Anywhere</b><span>3D movies on a normal screen</span></a>
+  <a class="mint" href="#interviewer"><b>Mock Interviewer</b><span>Practice interviews out loud</span></a>
+  <p>Made by Parth Rathod. <span><a href="mailto:parthrathod10@gmail.com">parthrathod10@gmail.com</a> <a href="https://www.linkedin.com/in/parthdevsinh/">LinkedIn</a> <a href="https://github.com/ParthHRathod">GitHub</a></span></p>
+</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const HOL={'1-1':"New Year's Day",'1-18':'Martin Luther King Jr. Day','2-15':"Presidents' Day",'5-31':'Memorial Day','6-18':'Juneteenth','7-5':'Independence Day','9-6':'Labor Day','10-11':'Columbus Day','11-11':'Veterans Day','11-25':'Thanksgiving','12-24':'Christmas','12-31':"New Year's Day"};
+
+/* ---- year calendar: months as paths, November as single cells so the zoom stays cheap and sharp ---- */
+const narrow=innerWidth<700,C=narrow?3:6,R=12/C,MW=88,MH=90,names='January February March April May June July August September October November December'.split(' ');
+let y='';
+for(let m=0;m<12;m++){const ox=(m%C)*MW,oy=Math.floor(m/C)*MH,s=new Date(2027,m,1).getDay(),n=new Date(2027,m+1,0).getDate();let wk='',hol='',cells='';
+  for(let d=1;d<=n;d++){const c=(s+d-1)%7,x=ox+6+c*11,yy=oy+16+Math.floor((s+d-1)/7)*11.6,h=HOL[(m+1)+'-'+d],box=`M${x} ${yy}h10v10.4h-10z`;
+    if(m===10){const off=d>=20&&d<=28,v=off&&d!==25&&c>0&&c<6;cells+=`<g class="${h?'hd':v?'vd':off?'od':''}"><rect x="${x}" y="${yy}" width="10" height="10.4" rx="1.6" fill="#fff"/><text x="${x+5}" y="${yy+7}" font-size="5" text-anchor="middle" fill="#141416">${d}</text></g>`}
+    else if(h)hol+=box;else wk+=box}
+  y+=`<g class="${m===10?'nov':'om'}"><text x="${ox+6}" y="${oy+11}" font-size="8" fill="#141416">${names[m]}</text>${m===10?cells:`<path d="${wk}" fill="#fff"/><path class="hp" d="${hol}" fill="#fff"/>`}</g>`}
+const yr=$('#year');yr.innerHTML=y;
+const full=[0,0,C*MW,R*MH],nov=[(10%C)*MW+1,Math.floor(10/C)*MH,MW-4,MH-4];
+const hp=$$('#year .hp,#year .hd rect'),om=$$('#year .om'),vd=$$('#year .vd'),od=$$('#year .od rect'),ht=$$('#year .hd text');
+const box=t=>yr.setAttribute('viewBox',full.map((a,i)=>a+(nov[i]-a)*t).map(v=>v.toFixed(2)).join(' '));
+const mark=(h,v)=>{hp.forEach(e=>e.setAttribute('fill',h>.5?'#141416':'#fff'));ht[1].setAttribute('fill',h>.5?'#fff':'#141416');ht[0].setAttribute('fill',h>.5?'#fff':'#141416');
+  vd.forEach((g,i)=>{const on=v>=(i+1)/5;g.firstChild.setAttribute('fill',on?'#d9401f':'#fff');g.lastChild.setAttribute('fill',on?'#fff':'#141416')});od.forEach(e=>e.setAttribute('fill',v>=.98?'#ffe9a0':'#fff'));od.forEach(e=>{e.setAttribute('stroke',v>=.98?'#141416':'none');e.setAttribute('stroke-width','.6')})};
+box(0);mark(1,1);
+
+/* ---- planner ---- */
+const days=[];
+for(let i=0;i<367;i++){const t=new Date(2027,0,1+i),w=t.getDay(),h=t.getFullYear()===2027&&HOL[(t.getMonth()+1)+'-'+t.getDate()];days.push({t,h,k:h?'h':w===0||w===6?'w':'p'})}
+const fmt=t=>t.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+function best(n){const all=[];
+  for(let a=0;a<days.length;a++){if(a&&days[a-1].k!=='p')continue;let u=0,b=a;while(b<days.length&&(days[b].k!=='p'||u<n)){if(days[b].k==='p')u++;b++}
+    const run=days.slice(a,b);if(u===n&&run.some(d=>d.h))all.push({a,b,run})}
+  all.sort((x,z)=>z.run.length-x.run.length||x.a-z.a);const top=[];for(const r of all)if(top.length<3&&top.every(s=>r.b<=s.a||r.a>=s.b))top.push(r);return top}
+const pick=$('.pick'),out=$('#out');
+function show(n){pick.innerHTML=[1,2,3,4,5].map(i=>`<button type="button" data-n="${i}" aria-pressed="${i===n}">${i}</button>`).join('');
+  out.innerHTML=best(n).map(r=>`<div class="brk"><div><span>${fmt(r.run[0].t)} to ${fmt(r.run.at(-1).t)}</span><span>${r.run.length} days off</span></div><div style="font-size:15px">${[...new Set(r.run.filter(d=>d.h).map(d=>d.h))].join(', ')}</div><div class="days">${r.run.map(d=>`<i class="${d.k}">${'SMTWTFS'[d.t.getDay()]}<br>${d.t.getDate()}</i>`).join('')}</div></div>`).join('')}
+pick.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;show(+b.dataset.n);pick.querySelector('[aria-pressed=true]').focus()});
+show(4);
+
+/* ---- 200m race: alternate left and right ---- */
+{
+const PARTH=null; // Parth's real best in seconds, e.g. 23.4: adds a runner at that pace
+const L=200,BEND=115,RAD=36.5,LW=1.22,el=$('#race'),cv=el.querySelector('canvas'),x=cv.getContext('2d'),rh=$('#rh'),rp=$('#rp'),go=$('#rgo'),pads=[...el.querySelectorAll('#pads button')];
+let W,H,st='idle',s=0,v=0,t=0,ph=0,foot=-1,last=0,tm=0,goAt=0,rt=null,log=[],bestRun=null,raf=0,quiet=0;
+const clock=q=>{const[a,b]=q.toFixed(2).split('.');rh.innerHTML=`${a}<i>.</i>${b}`};
+const set=n=>{st=n;el.dataset.s=n};
+const off=z=>{const a=Math.max(0,Math.min(z,BEND-s,55));return-(a*a)/(2*RAD)-(a/RAD)*(Math.max(0,z-a))*(a>0?1:0)};
+function draw(){const D=Math.min(2,devicePixelRatio||1);W=el.clientWidth;H=el.clientHeight;if(cv.width!==Math.round(W*D)||cv.height!==Math.round(H*D)){cv.width=Math.round(W*D);cv.height=Math.round(H*D)}x.setTransform(D,0,0,D,0,0);
+  const hz=H*.47,f=Math.min(W*1.15,H*.88),cam=2.5+Math.sin(ph*2)*.025*Math.min(1,v/6),bk=5.2,P=(lx,z,y=0)=>[W/2+f*(lx+off(Math.max(0,z-bk)))/z,hz+f*(cam-y)/z];
+  x.fillStyle='#ffcf33';x.fillRect(0,0,W,hz+1);
+  const th=Math.min(s,BEND)/RAD,per=1.1,scr=a=>W/2+a*f;
+  x.fillStyle='#fff3c4';const su=scr(.55-3.15+th);x.beginPath();x.arc(su,hz-H*.03,H*.1,0,7);x.fill();
+  x.fillStyle='#e8a900';x.fillRect(0,hz-H*.05,W,H*.05+1);x.fillStyle='#c98f00';
+  for(let i=-6;i<8;i++){const X=scr(i*per/2+(th%(per/2)));x.fillRect(X-2,hz-H*.1,4,H*.1);x.fillRect(X-15,hz-H*.115,30,H*.02)}
+  x.fillStyle='#0b7a4b';x.fillRect(0,hz,W,H-hz);
+  for(let d=Math.floor((s-bk)/8)*8;d<s+120;d+=16){const z1=d-s+bk,z2=z1+8;if(z2<2)continue;const a=P(0,Math.max(2,z1)),b=P(0,z2);x.fillStyle='#0a6e43';x.fillRect(0,b[1],W,Math.max(0,a[1]-b[1]))}
+  const zs=[];for(let i=0;i<=46;i++)zs.push(2.2*Math.pow(150/2.2,i/46));
+  const strip=(l,r2,c)=>{x.fillStyle=c;x.beginPath();zs.forEach((z,i)=>{const q=P(l,z);i?x.lineTo(...q):x.moveTo(...q)});for(let i=zs.length-1;i>=0;i--)x.lineTo(...P(r2,zs[i]));x.fill()};
+  const e0=-3.5*LW,e1=4.5*LW;strip(e0,e1,'#d9401f');
+  const cross=(d,w,c)=>{const z=d-s+bk;if(z<2.2||z>150)return;const a=P(e0,z),b=P(e1,z),c2=P(e1,z+w),d2=P(e0,z+w);x.fillStyle=c;x.beginPath();x.moveTo(...a);x.lineTo(...b);x.lineTo(...c2);x.lineTo(...d2);x.fill()};
+  for(let d=5;d<L;d+=10)cross(d,5,'#cf3a1a');
+  for(let i=0;i<9;i++)strip((i-3.5)*LW-.03,(i-3.5)*LW+.03,'#fff');
+  cross(0,.12,'#fff');cross(L,.35,'#fff');
+  for(const d of[50,100,150]){const z=d-s+bk;if(z>2.4&&z<110){const q=P(e1+1.4,z,1.5),k=f/z;x.fillStyle='#fff';x.fillRect(q[0]-.55*k,q[1]-.4*k,1.1*k,.8*k);x.fillRect(q[0]-.04*k,q[1],.08*k,1.5*k);x.fillStyle='#141416';x.font=`800 ${.55*k}px SG,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(d,q[0],q[1]+.02*k)}}
+  {const z=L-s+bk;if(z>bk+2.5&&z<150){const a=P(e0-.4,z,4.2),b=P(e1+.4,z,4.2),k=f/z;x.fillStyle='#141416';x.fillRect(a[0],a[1],.14*k,4.2*k);x.fillRect(b[0],b[1],.14*k,4.2*k);x.fillRect(a[0],a[1],b[0]-a[0]+.14*k,.9*k);x.fillStyle='#fff';x.font=`800 ${.62*k}px SG,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText('Finish',(a[0]+b[0])/2,a[1]+.48*k)}}
+  const man=(lx,d,p,body,vest,al)=>{const z=d-s+bk;if(z<1.2||z>120)return;const k=f/z,o=P(lx,z),X=o[0],Y=o[1],mv=st==='run'?1:0,ln=(pts,w,c)=>{x.strokeStyle=c;x.lineWidth=w*k;x.beginPath();pts.forEach((q,i)=>i?x.lineTo(X+q[0]*k,Y-q[1]*k):x.moveTo(X+q[0]*k,Y-q[1]*k));x.stroke()};
+    x.globalAlpha=al;x.lineCap='round';x.lineJoin='round';x.fillStyle='#00000040';x.beginPath();x.ellipse(X,Y,.42*k,.1*k,0,0,7);x.fill();
+    const b=Math.abs(Math.sin(p))*.05*mv;
+    for(const g of[-1,1]){const u=Math.max(0,Math.sin(p)*g)*mv,w=Math.max(0,-Math.sin(p)*g)*mv;ln([[g*.1,.92+b],[g*.15,.5+.14*u+b],[g*.11,.08+.62*u]],.16,body);ln([[g*.11,.08+.62*u],[g*.13,.02+.66*u]],.15,'#fff');ln([[g*.21,1.4+b],[g*.36,1.14+.1*w+b],[g*(.24+.05*u),1.12+.34*w-.1*u+b]],.11,body)}
+    ln([[0,1+b],[0,1.36+b]],.4,vest);x.fillStyle=body;x.beginPath();x.arc(X,Y-(1.72+b)*k,.14*k,0,7);x.fill();x.globalAlpha=1};
+  const rivals=[];if(bestRun&&st!=='done'){const g=at(bestRun,t);rivals.push([LW,g,'#fff','#ffffff',.6])}if(PARTH&&st!=='done')rivals.push([-LW,Math.min(L+6,L*Math.max(0,Math.pow(t/PARTH,1.12))),'#141416','#ffcf33',1]);
+  rivals.filter(q=>q[1]>s).forEach(q=>man(q[0],q[1],q[1]*1.35,q[2],q[3],q[4]));man(0,s,ph,'#141416','#6c5cff',1);rivals.filter(q=>q[1]<=s).forEach(q=>man(q[0],q[1],q[1]*1.35,q[2],q[3],q[4]))}
+function at(r,q){if(q<=0)return 0;let i=r.findIndex(a=>a[0]>=q);if(i<0)return L+4;if(!i)return r[0][1];const a=r[i-1],b=r[i];return a[1]+(b[1]-a[1])*(q-a[0])/(b[0]-a[0]||1)}
+function begin(){clearTimeout(tm);el.scrollIntoView({block:'start'});s=v=t=ph=0;foot=-1;rt=null;log=[];quiet=0;set('wait');rh.textContent='On your marks';draw();
+  tm=setTimeout(()=>{rh.textContent='Set';tm=setTimeout(()=>{set('run');goAt=last=performance.now();raf=requestAnimationFrame(loop)},900+Math.random()*1300)},1300)}
+function stop(h,p,b){clearTimeout(tm);cancelAnimationFrame(raf);set('done');rh.textContent=h;rp.textContent=p;go.textContent=b;draw();go.focus({preventScroll:true})}
+function hit(k){if(st==='wait')return stop('False start','You moved before the gun. Wait for the clock to start.','Back to the blocks');if(st!=='run')return;
+  if(rt===null){rt=(performance.now()-goAt)/1000;if(rt<.1)return stop('False start',`You reacted in ${rt.toFixed(3)} seconds. Anything under 0.100 counts as a guess, same as in a real race.`,'Back to the blocks')}quiet=0;pads.forEach((p,i)=>p.classList.toggle('hit',i===k));
+  if(k===foot)v*=.82;else v+=4.2*(1-v/15);foot=k}
+function loop(now){let dt=Math.min(.25,(now-last)/1000);last=now;quiet+=dt;const r=el.getBoundingClientRect();
+  if(quiet>6||r.bottom<H*.3||r.top>H*.7)return stop('The 200 was my race','Hit left, right, left, right as fast as you can. Arrow keys on a computer, thumbs on a phone.','Run it');
+  while(dt>0){const h=Math.min(dt,1/120);v*=Math.exp(-1.6*h);const ds=v*h*2;if(s+ds>=L){t+=(L-s)/ds*h*2;s=L;break}s+=ds;t+=h*2;dt-=h}
+  ph=s*1.35;log.push([t,s]);clock(t);draw();
+  if(s<L)return raf=requestAnimationFrame(loop);
+  const pb=bestRun?bestRun.at(-1)[0]:0,fast=!pb||t<pb;let m=`Reaction time ${rt.toFixed(3)}. `;if(PARTH)m+=t<PARTH?`You beat my ${PARTH.toFixed(2)}. `:`I ran ${PARTH.toFixed(2)}. `;
+  m+=!pb?'Go again and you race this run.':fast?`That's ${(pb-t).toFixed(2)} faster than your last best.`:`Your best is still ${pb.toFixed(2)}.`;if(fast)bestRun=log;stop('',m,'Run again');clock(t)}
+go.addEventListener('click',begin);
+pads.forEach((p,i)=>{p.addEventListener('pointerdown',e=>{e.preventDefault();hit(i)});p.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat)hit(i)}})});
+addEventListener('keydown',e=>{const k={ArrowLeft:0,ArrowRight:1}[e.key];if(k===undefined||(st!=='run'&&st!=='wait'))return;e.preventDefault();if(!e.repeat)hit(k)});
+new ResizeObserver(()=>draw()).observe(el);document.fonts?.ready.then(()=>draw());draw();
+}
+
+/* ---- scroll story ---- */
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
+document.documentElement.classList.add('mo');
+const cl=v=>v<0?0:v>1?1:v,seg=(p,a,b)=>cl((p-a)/(b-a)),mix=(a,b,t)=>a+(b-a)*t,io=t=>t*t*(3-2*t),out3=t=>1-(1-t)**3;
+const tf=(e,v)=>{e.style.transform=v},op=(e,v)=>{e.style.opacity=v.toFixed(3);e.style.visibility=v<.005?'hidden':'visible'};
+// caption i is on between a and b (fades over f); first ones can start lit, last ones stay
+const caps=(els,ts,p)=>els.forEach((e,i)=>{const[a,b]=ts[i],f=.035,k=Math.min(a<=0?1:seg(p,a,a+f),b>=1?1:1-seg(p,b-f,b));op(e,k);tf(e,`translateY(${((1-k)*(p<(a+b)/2?28:-28)).toFixed(1)}px)`)});
+const W=()=>innerWidth,H=()=>innerHeight;
+const fl=[['#f1',-.37,-.37,2.6],['#f2',.37,-.38,3.2],['#f3',-.4,.38,3.4],['#f4',.42,.3,2.4]].map(a=>[$(a[0]),...a.slice(1)]);
+const door=$('#door'),ht1=$('#hero .t'),c1=$$('#offdays .cap'),c2=$$('#wealthnest .cap'),c3=$$('#anywhere .cap'),c4=$$('#interviewer .cap');
+const o1=$('#o1'),[w1,w2,w3,a1,film,tv,i1,i2,i3,i4,talk,orb,flood]=['#w1','#w2','#w3','#a1','#film','#tv','#i1','#i2','#i3','#i4','#talk','#orb','#flood'].map($),tri=$$('.tri i'),lay=$$('#film svg'),ask=$('#ask'),bars=$$('#orb i');
+ask.innerHTML=ask.textContent.split(' ').map(w=>`<span>${w}</span>`).join(' ');const words=$$('#ask span');
+const pan=(t,k=1)=>W()<700?`calc(-50% + ${((t*2-1)*k*-Math.max(0,(.9*H()-W())/2+8)).toFixed(1)}px)`:'-50%';
+
+const wt=$('#wt');
+const links=$$('#pill a');
+// side-on runner built from joints; arm: 0 running, 1 reaching forward, -1 reaching back
+const NS='http://www.w3.org/2000/svg',rad=Math.PI/180,seg2=(x,y,a,l)=>[x+Math.sin(a*rad)*l,y+Math.cos(a*rad)*l];
+function mk(svg,col){const g=document.createElementNS(NS,'g');g.setAttribute('stroke',col);g.setAttribute('fill','none');g.setAttribute('stroke-linecap','round');g.setAttribute('stroke-linejoin','round');
+  g.innerHTML='<path stroke-width="17" opacity=".55"/><path stroke-width="22" opacity=".55"/><path stroke-width="34"/><path stroke-width="22"/><path stroke-width="17"/><circle r="20" stroke="none" fill="'+col+'"/>';svg.append(g);return g}
+function pose(g,x,y,ph,reach,w){const hip=[x,y-118+Math.abs(Math.sin(ph))*-7],sh=[hip[0]+20,hip[1]-82],c=[...g.children];
+  const leg=p=>{const t=12+46*Math.sin(p),k=seg2(hip[0],hip[1],t,60),f=12+88*Math.pow(.5+.5*Math.cos(p),1.4),a=seg2(k[0],k[1],t-f,58),q=seg2(a[0],a[1],t-f+88,16);return`M${hip}L${k}L${a}L${q}`};
+  const arm=(p,r,m)=>{const run=-48*Math.sin(p)-6,u=mix(run,r>0?78:-66,m),fo=mix(run+92,r>0?84:-74,m),e=seg2(sh[0],sh[1]+6,u,42),h=seg2(e[0],e[1],fo,40);return[`M${sh[0]} ${sh[1]+6}L${e}L${h}`,h,fo]};
+  const A=arm(ph+Math.PI,1,0),B=arm(ph,reach,w);
+  c[0].setAttribute('d',A[0]);c[1].setAttribute('d',leg(ph+Math.PI));c[2].setAttribute('d',`M${hip}L${sh}`);c[3].setAttribute('d',leg(ph));c[4].setAttribute('d',B[0]);c[5].setAttribute('cx',sh[0]+17);c[5].setAttribute('cy',sh[1]-38);return[B[1],B[2]]}
+function relay(el){const svg=el.querySelector('svg'),nb=el.querySelector('.nb'),na=el.querySelector('.na'),nz=el.querySelector('.nz');
+  const ln=document.createElementNS(NS,'path');ln.setAttribute('stroke','#fff');ln.setAttribute('stroke-width','5');svg.append(ln);
+  const a=mk(svg,'#101014'),b=mk(svg,'#fff'),bt=document.createElementNS(NS,'path');bt.setAttribute('stroke',el.dataset.bat);bt.setAttribute('stroke-width','13');bt.setAttribute('stroke-linecap','round');svg.append(bt);
+  return p=>{const ar=W()/H(),vh=Math.max(560,640/ar),vw=vh*ar,gy=vh*(ar<1?.74:.86),cx=vw/2;svg.setAttribute('viewBox',`0 0 ${vw} ${vh}`);
+    const i=seg(p,0,.5),o=seg(p,.5,1),xa=p<.5?mix(-160,cx-91,i):mix(cx-91,-260,o*o*.6+o*.4),xb=p<.5?mix(cx+Math.min(300,vw*.36),cx+91,i):mix(cx+91,vw+260,o*o*.5+o*.5),ph=p*46;
+    const w=io(seg(p,.3,.42))*(1-io(seg(p,.55,.64))),ha=pose(a,xa,gy,ph,1,w),hb=pose(b,xb,gy,ph*.96+1.2,-1,w),k=seg(p,.485,.515),hx=mix(ha[0][0],hb[0][0],k),hy=mix(ha[0][1],hb[0][1],k),an=(mix(p<.5?ha[1]:hb[1],84,w)+(w>.5?0:0))*rad;
+    const dx=Math.sin(an)*19,dy=Math.cos(an)*19;bt.setAttribute('d',`M${hx-dx} ${hy-dy}L${hx+dx} ${hy+dy}`);
+    let d='';const sh=(p*2600)%150;for(const yy of[gy+12,gy+vh*.075])for(let x=-sh;x<vw+150;x+=150)d+=`M${x} ${yy}h90`;ln.setAttribute('d',d);
+    const R=io(seg(p,.5,.78))*Math.hypot(W(),H());nb.style.clipPath=`circle(${R.toFixed(0)}px at ${(hx/vw*100).toFixed(2)}% ${(hy/vh*100).toFixed(2)}%)`;
+    tf(na,`translateX(${(-o*130+mix(18,0,i)).toFixed(2)}%)`);tf(nz,`translateX(${mix(120,0,io(seg(p,.5,.85))).toFixed(2)}%)`);op(na,1-seg(p,.5,.66));op(nz,seg(p,.5,.55))}}
+const S={
+...Object.fromEntries($$('.ex').map(e=>[e.id,relay(e)])),
+hero(p){const z=io(seg(p,0,.75));
+  fl.forEach(([e,x,v,k])=>{const s=mix(1,k,z);tf(e,`translate(-50%,-50%) translate(${(x*W()*s).toFixed(1)}px,${(v*H()*s).toFixed(1)}px) scale(${s.toFixed(3)})`)});
+  op(ht1,1-seg(p,.16,.36));tf(ht1,`scale(${mix(1,1.25,z).toFixed(3)})`);
+  const d=io(seg(p,.02,.9)),vx=mix(W()<700?30:38,0,d),c=mix(22,0,d);door.style.clipPath=`inset(${mix(93,0,d).toFixed(2)}% ${vx.toFixed(2)}% 0% round ${c}px ${c}px 0 0)`},
+offdays(p){caps(c1,[[0,.16],[.16,.33],[.33,.58],[.58,.75],[.75,1]],p);const z=io(seg(p,.31,.49));box(z);mark(seg(p,.17,.2),seg(p,.47,.6));om.forEach(e=>e.style.opacity=mix(1,0,seg(z,.02,.3)).toFixed(2));
+  const d=io(seg(p,.75,.89));op(yr,1-seg(d,.55,.95));tf(o1,`translateX(-50%) translateY(${mix(118,0,d).toFixed(1)}%) scale(${mix(.7,1,d).toFixed(3)})`);op(o1,d>0?1:0)},
+wealthnest(p){caps(c2,[[0,.32],[.32,.66],[.66,1]],p);
+  const a=out3(seg(p,0,.2)),b=io(seg(p,.28,.5)),c=io(seg(p,.62,.82)),n=W()<700;
+  tf(w1,`translateX(calc(-50% + ${(b*W()*(n?.3:.36)).toFixed(1)}px)) scale(${mix(mix(.55,1,a),n?.5:.62,b).toFixed(3)})`);op(w1,1-seg(c,.5,1));
+  tf(w2,`translateX(${pan(seg(p,.46,.68),b)}) scale(${mix(.2,1,b).toFixed(3)})`);op(w2,seg(b,0,.25)*mix(1,.25,c));
+  tf(w3,`translateX(${pan(seg(p,.78,1))}) translateY(${mix(110,0,c).toFixed(1)}%) scale(${mix(.7,1,c).toFixed(3)})`)},
+anywhere(p){caps(c3,[[.2,.36],[.36,.56],[.56,.71],[.9,1]],p);
+  const q=out3(seg(p,0,.14)),g=mix(.2,.012,q)*W();tf(tri[0],`translateX(${-g.toFixed(1)}px)`);tf(tri[1],`translateX(${g.toFixed(1)}px)`);
+  const o=seg(p,.15,.21);op(tv,1-o);tf(tv,`scale(${mix(1,1.5,o).toFixed(3)})`);
+  const f=out3(seg(p,.17,.34)),x=io(seg(p,.36,.5)),r=io(seg(p,.55,.66)),t=x*(1-r),n=W()<700;op(film,seg(p,.17,.22)*(1-seg(p,.72,.76)));
+  tf(film,`translateY(-50%) scale(${mix(mix(.35,1,f),n?.74:.64,t).toFixed(3)}) rotateX(${(t*14).toFixed(2)}deg) rotateY(${(t*-42).toFixed(2)}deg)`);
+  const gap=(n?.2:.26)*film.offsetWidth;
+  lay.forEach((e,i)=>{const dz=(i-1.5)*gap*t,e3=Math.sin(Math.PI*seg(p,.6,.74))*0+(r*(i-1)*(n?5:12));tf(e,`translate3d(${e3.toFixed(1)}px,0,${dz.toFixed(1)}px)`);
+    e.style.filter=r>.02&&i===3?`drop-shadow(${(-16*r).toFixed(0)}px 0 0 #ff3b3fb0) drop-shadow(${(32*r).toFixed(0)}px 0 0 #27d7ecb0)`:'none';e.style.boxShadow=`0 0 0 1px rgba(255,255,255,${(.5*t).toFixed(2)})`});
+  const a=io(seg(p,.7,.83)),e=io(seg(p,.86,.95)),z=Math.min(1,Math.min(.9*W(),(H()-260)*1.6)/a1.offsetWidth);op(a1,seg(a,0,.12));tf(a1,`translate(-50%,calc(-50% + ${(34*e).toFixed(1)}px)) scale(${(mix(.12,1,a)*mix(1,z,e)).toFixed(3)})`)},
+interviewer(p){caps(c4,[[0,.2],[.2,.4],[.76,.87],[.87,1]],p);const n=W()<700;
+  const a=out3(seg(p,0,.13)),b=io(seg(p,.18,.29)),c=io(seg(p,.39,.46));
+  tf(i1,`translateX(${pan(seg(p,.06,.2),a)}) scale(${(mix(.35,1,a)*mix(1,.92,b)).toFixed(3)})`);op(i1,1-seg(b,.7,1));
+  tf(i2,`translateX(${pan(seg(p,.26,.4))}) translateY(${mix(115,0,b).toFixed(1)}%) scale(${(mix(.75,1,b)*mix(1,.5,c)).toFixed(3)})`);op(i2,1-seg(c,.3,1));
+  // the orb grows, floods the screen with its colour, then lands on the orb inside the live call
+  const g=out3(seg(p,.4,.49)),f=io(seg(p,.49,.57)),k=io(seg(p,.7,.78));
+  op(orb,seg(p,.4,.42)*(p<.6?1:0));tf(orb,`scale(${mix(.1,1,g).toFixed(3)})`);
+  bars.forEach((e,i)=>tf(e,`scaleY(${(.25+.75*Math.abs(Math.sin(p*120+i*1.3))).toFixed(2)})`));
+  const big=Math.hypot(W(),H())/2+20;let x=W()/2,y=H()/2,R=mix(f?110:0,big,f);
+  if(k){const w=i3.offsetWidth,h=i3.offsetHeight,L=(W()-w)/2,T=H()-84-h;x=mix(x,L+w*(n?.5:.354),k);y=mix(y,T+h*(n?.367:.368),k);R=mix(big,w*(n?.2:.054),k)}
+  flood.style.clipPath=`circle(${R.toFixed(1)}px at ${x.toFixed(1)}px ${y.toFixed(1)}px)`;op(flood,f>0?1-seg(p,.775,.8):0);
+  op(i3,seg(p,.66,.69));tf(i3,'translateX(-50%)');
+  op(talk,seg(p,.54,.57)*(1-seg(p,.695,.72)));const q=seg(p,.55,.67)*words.length;words.forEach((w,i)=>w.style.opacity=mix(.16,1,cl(q-i+.3)).toFixed(2));
+  const d=io(seg(p,.85,.95));tf(i4,`translateX(-50%) translateY(${mix(115,0,d).toFixed(1)}%) scale(${mix(.75,1,d).toFixed(3)})`);i4.style.zIndex=8},
+win(p){const a=out3(seg(p,0,.6));tf(wt,`scale(${mix(.3,1,a).toFixed(3)})`);op(wt,seg(p,0,.15))}
+};
+const sc=Object.keys(S).map(k=>({el:document.getElementById(k),f:S[k],v:-1})),pill=$('#pill');let raf=0;
+function frame(){raf=0;let again=false;const vh=H();let cur='';
+  for(const s of sc){const r=s.el.getBoundingClientRect(),near=r.top<vh*1.5&&r.bottom>-vh*.5,t=cl(-r.top/Math.max(1,r.height-vh));
+    if(r.top<=vh*.5&&links.some(a=>a.hash==='#'+s.el.id))cur=s.el.id;
+    if(s.v<0||!near)s.v=t;else if(Math.abs(t-s.v)>.0004){s.v+=(t-s.v)*.2;again=true}else s.v=t;
+    if(near||!s.done){s.f(s.v);s.done=1}}
+  pill.classList.toggle('off',!cur||$('#race').getBoundingClientRect().top<vh*.6||$('#end').getBoundingClientRect().top<vh*.8);links.forEach(a=>a.hash==='#'+cur?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));
+  if(again)raf=requestAnimationFrame(frame)}
+const kick=()=>{if(!raf)raf=requestAnimationFrame(frame)};
+addEventListener('scroll',kick,{passive:true});addEventListener('resize',kick);addEventListener('load',kick);frame();
+}
+}
+</script>
+</body></html>
