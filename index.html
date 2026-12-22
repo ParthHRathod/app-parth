@@ -244,7 +244,7 @@ html:not(.mo) .fly{display:none}
 </style>
 <section id="race" data-s="idle" aria-label="200 meter race">
   <canvas aria-hidden="true"></canvas>
-  <div id="ru"><h2 id="rh" aria-live="polite">The 200 was my race</h2><p id="rp">I ran it in school. Your turn: hit left, right, left, right as fast as you can. Arrow keys on a computer, thumbs on a phone.</p><button id="rgo" type="button">Run it</button></div>
+  <div id="ru"><h2 id="rh" aria-live="polite">The 200 was my race</h2><p id="rp">I ran it in 23.8 in school. Race me: hit left, right, left, right as fast as you can. Arrow keys on a computer, thumbs on a phone.</p><button id="rgo" type="button">Run it</button></div>
   <div id="pads"><button type="button" data-k="0">Left</button><button type="button" data-k="1">Right</button></div>
   <p id="rn">The race clock runs at double speed, so you're not here all day.</p>
 </section>
@@ -315,7 +315,7 @@ show(4);
 
 /* ---- 200m race: alternate left and right ---- */
 {
-const PARTH=null; // Parth's real best in seconds, e.g. 23.4: adds a runner at that pace
+const PARTH=23.8; // Parth's real best in seconds: adds a runner at that pace
 const L=200,BEND=115,RAD=36.5,LW=1.22,el=$('#race'),cv=el.querySelector('canvas'),x=cv.getContext('2d'),rh=$('#rh'),rp=$('#rp'),go=$('#rgo'),pads=[...el.querySelectorAll('#pads button')];
 let W,H,st='idle',s=0,v=0,t=0,ph=0,foot=-1,last=0,tm=0,goAt=0,rt=null,log=[],bestRun=null,raf=0,quiet=0;
 const clock=q=>{const[a,b]=q.toFixed(2).split('.');rh.innerHTML=`${a}<i>.</i>${b}`};
@@ -354,7 +354,7 @@ function hit(k){if(st==='wait')return stop('False start','You moved before the g
   if(rt===null){rt=(performance.now()-goAt)/1000;if(rt<.1)return stop('False start',`You reacted in ${rt.toFixed(3)} seconds. Anything under 0.100 counts as a guess, same as in a real race.`,'Back to the blocks')}quiet=0;pads.forEach((p,i)=>p.classList.toggle('hit',i===k));
   if(k===foot)v*=.82;else v+=4.2*(1-v/15);foot=k}
 function loop(now){let dt=Math.min(.25,(now-last)/1000);last=now;quiet+=dt;const r=el.getBoundingClientRect();
-  if(quiet>6||r.bottom<H*.3||r.top>H*.7)return stop('The 200 was my race','Hit left, right, left, right as fast as you can. Arrow keys on a computer, thumbs on a phone.','Run it');
+  if(quiet>6||r.bottom<H*.3||r.top>H*.7)return stop('The 200 was my race','I ran it in 23.8. Race me: hit left, right, left, right as fast as you can. Arrow keys on a computer, thumbs on a phone.','Run it');
   while(dt>0){const h=Math.min(dt,1/120);v*=Math.exp(-1.6*h);const ds=v*h*2;if(s+ds>=L){t+=(L-s)/ds*h*2;s=L;break}s+=ds;t+=h*2;dt-=h}
   ph=s*1.35;log.push([t,s]);clock(t);draw();
   if(s<L)return raf=requestAnimationFrame(loop);
